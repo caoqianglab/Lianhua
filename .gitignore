@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.env*
+.venv/
+build/
+dist/
+*.spec
+*.exe
+*.zip
+*.csv
+!web/example.csv

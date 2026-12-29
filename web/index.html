@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f1">
+  <title>Lianhua · Assay concordance</title>
+  <link rel="icon" href="/seal.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to workspace</a>
+<svg id="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5.5 5.5L12 3l5.5 5.5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M10 3c1.1 6.8 2.5 8 9 9-6.5 1-8 2.3-9 9-1-6.7-2.5-8-9-9 6.5-1 8-2.2 9-9Z"/><path d="M19 2v6m-3-3h6m-3 12v4m-2-2h4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="M21 12H4m6 6-6-6 6-6"/></symbol>
+  <symbol id="sample" viewBox="0 0 24 24"><path d="M8 3h8M10 3v6L3.8 19a1.5 1.5 0 0 0 1.3 2.2h13.8a1.5 1.5 0 0 0 1.3-2.2L14 9V3M8 13q2-1 4 0t4 0"/></symbol>
+  <symbol id="printer" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16.8 11h1.6"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><path d="M6 10h12a2 2 0 0 1 2 2v8H4v-8q0-2 2-2ZM7.5 10V7a4.5 4.5 0 1 1 9 0v3M12 14v2"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+</svg>
+<header class="site">
+ <div class="wrap head">
+  <a class="brand" href="#main"><img alt="" width="37" height="39" src="/seal.svg">Lianhua</a>
+  <nav aria-label="Main">
+   <a href="#main" aria-current="page">Workspace</a>
+   <button data-dialog="guide">Data format</button>
+   <button data-dialog="methods">Methods</button>
+  </nav>
+  <div class="end"><span class="local"><i></i>Local processing</span>
+   <button class="button" data-dialog="assistant"><svg class="icon"><use href="#spark"/></svg>Assistant</button></div>
+ </div>
+</header>
+<main id="main">
+ <input type="file" accept=".csv,text/csv" id="uploadFile" hidden>
+ <section class="hero">
+  <div class="wrap">
+   <p class="eyebrow">Paired biomarker analysis</p>
+   <h1>Assay concordance</h1>
+   <div id="intro">
+    <p class="lead">Do RNA and protein assays select the same patients and distinguish the same pathology?</p>
+    <div class="actions">
+     <button class="button primary" data-upload><svg class="icon"><use href="#upload"/></svg>Choose CSV</button>
+     <button class="button" id="example"><svg class="icon"><use href="#sample"/></svg>Open synthetic example</button>
+    </div>
+    <p class="hint">Or drag a CSV anywhere onto this page.</p>
+   </div>
+   <div id="source" hidden>
+    <div class="file">
+     <svg class="icon"><use href="#file"/></svg><b id="filename"></b><span id="synthetic" class="badge" hidden>Synthetic</span>
+     <span id="dataSize"></span><button data-upload class="link">Replace</button><button id="reset" aria-label="Close dataset" class="bare" title="Close dataset"><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <p id="printedFile"></p>
+   </div>
+  </div>
+ </section>
+ <div id="status" role="status" aria-live="polite" hidden></div>
+ <div class="wrap">
+  <div id="problem" class="alert" role="alert" hidden></div>
+  <section id="welcome" class="sheet">
+   <div class="row format-heading"><div><h2>CSV format</h2><p>One row per patient, marker and cohort. Use these six column names.</p></div>
+    <button class="link" id="template"><svg class="icon"><use href="#download"/></svg>Download template</button>
+   </div>
+   <dl class="schema">
+    <div><dt>cohort</dt><dd>Study group</dd></div>
+    <div><dt>id</dt><dd>Patient identifier</dd></div>
+    <div><dt>marker</dt><dd>Biomarker name</dd></div>
+    <div><dt>rna</dt><dd>RNA measurement</dd></div>
+    <div><dt>protein</dt><dd>Protein measurement</dd></div>
+    <div><dt>label</dt><dd>Pathology, 0 or 1</dd></div>
+   </dl>
+   <div class="row format-note"><p>Blank values are allowed for either assay and for the pathology label.</p>
+    <button class="link" data-dialog="guide">View data guide <svg class="icon"><use href="#right"/></svg></button>
+   </div>
+  </section>
+  <div id="results" hidden>
+   <section class="sheet controls" aria-label="Analysis controls">
+    <label>Cohort<select id="cohort"></select></label>
+    <label>Marker<select id="marker"></select></label>
+    <label class="fraction" for="fraction"><span>Top fraction <output id="fractionText" for="fraction">20%</output></span>
+     <input type="range" id="fraction" min="5" max="50" value="20" step="1"></label>
+    <button class="button report" id="report"><svg class="icon"><use href="#printer"/></svg>Print report</button>
+   </section>
+   <div id="reportSelection" class="printOnly"></div>
+   <dl id="metrics" class="metrics"></dl>
+   <div class="row views">
+    <nav aria-label="Analysis views" id="views">
+     <button data-view="transfer" aria-pressed="true">Patient overlap</button>
+     <button data-view="pathology" aria-pressed="false">Pathology</button>
+     <button data-view="validation" aria-pressed="false">All groups</button>
+     <button data-view="patients" aria-pressed="false">Patient list</button>
+    </nav>
+    <button data-dialog="methods" class="link"><svg class="icon"><use href="#book"/></svg>Methods</button>
+   </div>
+   <section class="pane" id="transfer"></section>
+   <section class="pane" id="pathology" hidden></section>
+   <section class="pane" id="validation" hidden></section>
+   <section class="pane" id="patients" hidden></section>
+   <p class="printOnly">Generated locally in Lianhua. Research use only. Pathology comparisons use paired labeled observations. Within-label enrichment requires complete labels and both classes. Adjusted q values use Benjamini–Hochberg correction within each family of tests.</p>
+  </div>
+  <footer><span><svg class="icon"><use href="#lock"/></svg>Data stays on this device unless you send a summary to the Assistant.</span><span>For research use only</span></footer>
+ </div>
+</main>
+<div id="drop" hidden><svg class="icon"><use href="#upload"/></svg>Drop a CSV to analyze it</div>
+<div role="tooltip" id="tooltip" hidden></div>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <form method="dialog"><button class="bare x" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></form>
+ <p class="eyebrow">Data format</p><h2 id="guideTitle">Preparing a paired CSV</h2>
+ <p>Use UTF-8 text and a header row. Match RNA and protein measurements from the same patient on the same row. Keep each combination of cohort, marker and ID unique.</p>
+ <dl class="reference">
+  <div><dt>cohort</dt><dd>Study group or validation set. Each cohort is analyzed separately.</dd></div>
+  <div><dt>id</dt><dd>Patient ID within the cohort. Use a pseudonym without identifying details.</dd></div>
+  <div><dt>marker</dt><dd>Biomarker measured in both assays.</dd></div>
+  <div><dt>rna</dt><dd>Numeric RNA measurement. Leave blank when missing.</dd></div>
+  <div><dt>protein</dt><dd>Numeric protein measurement. Leave blank when missing.</dd></div>
+  <div><dt>label</dt><dd>Pathology status. Use 1 for positive, 0 for negative, or leave blank when unknown.</dd></div>
+ </dl>
+ <p>Use higher values for stronger evidence of pathology. The two assays can use different units. Rows with a missing assay are counted in validation and excluded from paired analyses.</p>
+ <p>Include 2 to 12,000 complete pairs per cohort and marker. Files can contain up to 75,000 rows and 500 groups, with a maximum size of 8 MB.</p>
+ <button class="button primary" id="template2"><svg class="icon"><use href="#download"/></svg>Download template</button>
+</dialog>
+<dialog id="methods" aria-labelledby="methodTitle">
+ <form method="dialog"><button class="bare x" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></form>
+ <p class="eyebrow">Methods</p><h2 id="methodTitle">Reading the analysis</h2>
+ <h3>Which patients transfer?</h3>
+ <p>Within each cohort and marker, rank complete pairs separately by RNA and protein. For each list, multiply the top fraction by the number of pairs and round up. Include everyone tied at the boundary. This can make the two lists different sizes.</p>
+ <p><strong>Retention</strong> is the fraction of RNA-selected patients also selected by protein. <strong>Jaccard overlap</strong> divides the shared count by the number selected by either assay. <strong>Spearman ρ</strong> compares the full ranks with ties averaged.</p>
+ <h3>Is overlap explained by pathology?</h3>
+ <p>Under unrestricted random matching, expected retention equals the protein selection rate. Enrichment divides observed retention by this rate.</p>
+ <p>When every pair has a label and both classes are present, shuffle patient identities mathematically within each pathology class. This preserves how many positive and negative patients each assay selects. The exact one-sided p value is the chance of at least the observed overlap under this model, computed by combining the two hypergeometric distributions.</p>
+ <p>Reassigning protein values within classes preserves both AUCs. The reported retention range gives the smallest and largest overlap possible under these reassignments. It describes attainable values, separate from statistical uncertainty.</p>
+ <h3>How well does each assay discriminate?</h3>
+ <p>ROC AUC measures how often a positive patient scores above a negative patient, with half credit for ties. Use only labeled complete pairs. An AUC of 0.5 indicates chance ranking. A value below 0.5 suggests the opposite direction.</p>
+ <p>The difference is protein AUC minus RNA AUC. Paired DeLong inference gives the 95% confidence interval and two-sided p value. Adjusted q values use Benjamini–Hochberg correction across available cohort–marker tests, separately for AUC differences and identity enrichment.</p>
+ <p>Unavailable statistics appear as a dash. A small AUC difference alone does not establish interchangeability. Interpret findings as exploratory and validate in independent data.</p>
+</dialog>
+<dialog id="assistant" aria-labelledby="assistantTitle">
+ <form method="dialog"><button class="bare x" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></form>
+ <p class="eyebrow">Optional service</p><h2 id="assistantTitle">Research assistant</h2>
+ <p id="assistantNote"></p>
+ <form id="ask">
+  <div class="pair">
+   <label>Provider<select id="provider"><option value="deepseek">DeepSeek</option><option value="openai">OpenAI</option><option value="gemini">Gemini</option></select></label>
+   <label>Model<input id="model" type="text" autocomplete="off" required></label>
+  </div>
+  <label>API key<input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="Enter your provider’s key" required></label>
+  <label>Question<textarea id="question" rows="3" required placeholder="How should I interpret the overlap and AUC difference?"></textarea></label>
+  <details id="preview"><summary>Preview summary sent to provider</summary><pre id="payload"></pre></details>
+  <p class="privacy">Sending shares your question and the summary above with the selected provider. The summary omits cohort names, patient IDs and measurements. Keep identifying details out of your question and marker name. The key is cleared when you send or close this panel.</p>
+  <button type="submit" id="send" class="button primary">Send to provider <svg class="icon"><use href="#right"/></svg></button>
+  <div id="answer" role="status" hidden></div>
+ </form>
+</dialog>
+</body>
+</html>
